@@ -8,7 +8,6 @@ import {
   MagnifyingGlassIcon,
   PrinterIcon,
   EyeIcon,
-  BuildingOffice2Icon,
   XMarkIcon,
   BanknotesIcon,
   ArrowPathIcon,
@@ -279,8 +278,24 @@ export default function DeliveryChallansPage() {
     const netAmount = deliveredChallans.reduce((s, c) => s + (Number(c.netAmount) || 0), 0);
     const deliveredCount = deliveredChallans.length;
     const paymentReceivedCount = paymentReceivedChallans.length;
+    const paymentReceivedAmount = paymentReceivedChallans.reduce(
+      (s, c) => s + (Number(c.netAmount) || 0),
+      0,
+    );
+    const paymentReceivedQty = paymentReceivedChallans.reduce(
+      (s, c) => s + (Number(c.totalQty) || 0),
+      0,
+    );
 
-    return { totalCount, totalQty, netAmount, deliveredCount, paymentReceivedCount };
+    return {
+      totalCount,
+      totalQty,
+      netAmount,
+      deliveredCount,
+      paymentReceivedCount,
+      paymentReceivedAmount,
+      paymentReceivedQty,
+    };
   }, [challans]);
 
   // Pagination State (25 items per page)
@@ -655,32 +670,34 @@ export default function DeliveryChallansPage() {
 
           <Card className="p-4 rounded-2xl border border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                કુલ નેટ રકમ (NET AMOUNT)
+              <span className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
+                બાકી નેટ રકમ (NET AMOUNT)
               </span>
-              <span className="p-2 rounded-xl bg-emerald-50 dark:bg-dark-600 text-emerald-600">
+              <span className="p-2 rounded-xl bg-amber-50 dark:bg-dark-600 text-amber-600">
                 <BanknotesIcon className="h-4 w-4" />
               </span>
             </div>
-            <div className="mt-2 text-2xl font-bold text-emerald-600 font-mono">
+            <div className="mt-2 text-2xl font-bold text-amber-600 font-mono">
               ₹ {stats.netAmount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
             </div>
-            <span className="text-[11px] text-gray-400">ડિલિવર્ડ બાકી રકમ</span>
+            <span className="text-[11px] text-gray-400">ડિલિવર્ડ બાકી રકમ ({stats.deliveredCount} સ્લિપ)</span>
           </Card>
 
-          <Card className="p-4 rounded-2xl border border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700">
+          <Card className="p-4 rounded-2xl border border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-950/20">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+              <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
                 પેમેન્ટ મળેલ (PAYMENT RECEIVED)
               </span>
-              <span className="p-2 rounded-xl bg-emerald-50 dark:bg-dark-600 text-emerald-600">
+              <span className="p-2 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-300">
                 <CheckCircleIcon className="h-4 w-4" />
               </span>
             </div>
-            <div className="mt-2 text-2xl font-bold text-emerald-600 font-mono">
-              {stats.paymentReceivedCount}
+            <div className="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+              ₹ {stats.paymentReceivedAmount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
             </div>
-            <span className="text-[11px] text-gray-400">પેમેન્ટ આવી ગયેલ સ્લિપ ({stats.deliveredCount} બાકી)</span>
+            <span className="text-[11px] text-emerald-700 dark:text-emerald-300">
+              કુલ મળેલ રકમ ({stats.paymentReceivedCount} સ્લિપ • {stats.paymentReceivedQty.toLocaleString("en-IN")} Pcs)
+            </span>
           </Card>
         </div>
 

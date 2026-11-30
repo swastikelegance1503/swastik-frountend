@@ -243,6 +243,19 @@ export default function ChallansPage() {
       0,
     );
 
+    const receivedGrandTotal = paymentReceivedBills.reduce(
+      (s, c) => s + (Number(c.grandTotal) || 0),
+      0,
+    );
+    const receivedQty = paymentReceivedBills.reduce(
+      (s, c) => s + (Number(c.totalQty) || 0),
+      0,
+    );
+    const receivedTaxable = paymentReceivedBills.reduce(
+      (s, c) => s + (Number(c.totalAmountBeforeTax) || 0),
+      0,
+    );
+
     return {
       totalBills,
       pendingBillsCount: pendingBills.length,
@@ -251,6 +264,9 @@ export default function ChallansPage() {
       taxableAmount,
       totalGst,
       grandTotal,
+      receivedGrandTotal,
+      receivedQty,
+      receivedTaxable,
     };
   }, [challans]);
 
@@ -867,7 +883,7 @@ export default function ChallansPage() {
         {/* =================================================================== */}
         {/* STATS SUMMARY METRIC CARDS */}
         {/* =================================================================== */}
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5 mb-6">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-6 mb-6">
           {/* Card 1: Total Bills */}
           <Card className="p-4 bg-white/70 dark:bg-dark-700/80 backdrop-blur-sm border border-gray-200/80 dark:border-dark-600/80 rounded-xl">
             <div className="flex items-center justify-between">
@@ -892,8 +908,8 @@ export default function ChallansPage() {
           <Card className="p-4 bg-white/70 dark:bg-dark-700/80 backdrop-blur-sm border border-gray-200/80 dark:border-dark-600/80 rounded-xl">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                  કુલ ક્વોન્ટિટી
+                <p className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
+                  બાકી ક્વોન્ટિટી
                 </p>
                 <h3 className="mt-1 text-xl font-bold text-gray-900 dark:text-white">
                   {stats.totalQty}
@@ -912,7 +928,7 @@ export default function ChallansPage() {
           <Card className="p-4 bg-white/70 dark:bg-dark-700/80 backdrop-blur-sm border border-gray-200/80 dark:border-dark-600/80 rounded-xl">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <p className="text-xs font-semibold text-purple-600 dark:text-purple-400 uppercase tracking-wider">
                   કરપાત્ર રકમ
                 </p>
                 <h3 className="mt-1 text-xl sm:text-xl font-bold text-gray-900 dark:text-white truncate">
@@ -932,7 +948,7 @@ export default function ChallansPage() {
           <Card className="p-4 bg-white/70 dark:bg-dark-700/80 backdrop-blur-sm border border-gray-200/80 dark:border-dark-600/80 rounded-xl">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                <p className="text-xs font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
                   કુલ GST રકમ
                 </p>
                 <h3 className="mt-1 text-xl sm:text-xl font-bold text-gray-900 dark:text-white truncate">
@@ -948,18 +964,38 @@ export default function ChallansPage() {
             </div>
           </Card>
 
-          {/* Card 5: Grand Total */}
-          <Card className="col-span-2 lg:col-span-1 p-4 bg-emerald-500/10 dark:bg-emerald-950/20 border border-emerald-500/30 rounded-xl">
+          {/* Card 5: Grand Total Pending */}
+          <Card className="p-4 bg-amber-500/10 dark:bg-amber-950/20 border border-amber-500/30 rounded-xl">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs font-semibold text-amber-800 dark:text-amber-300 uppercase tracking-wider">
+                  બાકી રકમ (PENDING)
+                </p>
+                <h3 className="mt-1 text-xl sm:text-xl font-bold text-amber-600 dark:text-amber-400 truncate">
+                  ₹ {formatCurrency(stats.grandTotal)}
+                </h3>
+                <p className="mt-0.5 text-xs text-amber-600 dark:text-amber-400">
+                  બાકી નેટ બિલિંગ ({stats.pendingBillsCount} બિલ)
+                </p>
+              </div>
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/20 text-amber-600 dark:text-amber-300">
+                <BanknotesIcon className="h-5 w-5" />
+              </div>
+            </div>
+          </Card>
+
+          {/* Card 6: Payment Received Grand Total */}
+          <Card className="p-4 bg-emerald-500/10 dark:bg-emerald-950/20 border border-emerald-500/30 rounded-xl">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">
-                  કુલ રકમ
+                  પેમેન્ટ મળેલ (RECEIVED)
                 </p>
                 <h3 className="mt-1 text-xl sm:text-xl font-bold text-emerald-700 dark:text-emerald-400 truncate">
-                  ₹ {formatCurrency(stats.grandTotal)}
+                  ₹ {formatCurrency(stats.receivedGrandTotal)}
                 </h3>
                 <p className="mt-0.5 text-xs text-emerald-600 dark:text-emerald-300">
-                  બાકી નેટ બિલિંગ (મળેલ: {stats.paymentReceivedCount})
+                  કુલ મળેલ રકમ ({stats.paymentReceivedCount} બિલ)
                 </p>
               </div>
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-300">
