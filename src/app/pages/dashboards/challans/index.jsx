@@ -1037,9 +1037,7 @@ export default function ChallansPage() {
               <option value="All">તમામ સ્ટેટસ (All Status)</option>
               <option value="Pending">Pending (બાકી)</option>
               <option value="Payment Received">Payment Received (પેમેન્ટ મળેલ)</option>
-              <option value="Paid">Paid (ચૂકતે)</option>
-              <option value="Partially Paid">Partially Paid</option>
-              <option value="Cancelled">Cancelled</option>
+              <option value="Cancelled">Cancelled (રદ)</option>
             </select>
 
             {/* Merchant Filter */}
@@ -1259,23 +1257,19 @@ export default function ChallansPage() {
                           {/* Status */}
                           <Td className="py-4 px-3 text-center whitespace-nowrap">
                             <select
-                              value={c.status || "Pending"}
+                              value={c.status === "Paid" ? "Payment Received" : (c.status || "Pending")}
                               onChange={(e) => handleUpdateStatus(c._id, e.target.value)}
                               className={clsx(
                                 "text-xs font-semibold rounded-lg px-2 py-1 border-0 cursor-pointer focus:ring-1",
                                 c.status === "Payment Received" || c.status === "Paid"
                                   ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                                  : c.status === "Partially Paid"
-                                    ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-                                    : c.status === "Cancelled"
-                                      ? "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300"
-                                      : "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300",
+                                  : c.status === "Cancelled"
+                                    ? "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300"
+                                    : "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300",
                               )}
                             >
                               <option value="Pending">Pending (બાકી)</option>
                               <option value="Payment Received">Payment Received (પેમેન્ટ મળેલ)</option>
-                              <option value="Paid">Paid (ચૂકતે)</option>
-                              <option value="Partially Paid">Partially (અંશતઃ)</option>
                               <option value="Cancelled">Cancelled (રદ)</option>
                             </select>
                           </Td>
