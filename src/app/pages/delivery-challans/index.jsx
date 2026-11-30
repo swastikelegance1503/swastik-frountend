@@ -267,10 +267,20 @@ export default function DeliveryChallansPage() {
   // Overall Stats
   const stats = useMemo(() => {
     const totalCount = challans.length;
-    const totalQty = challans.reduce((s, c) => s + (Number(c.totalQty) || 0), 0);
-    const netAmount = challans.reduce((s, c) => s + (Number(c.netAmount) || 0), 0);
-    const pendingBill = challans.filter((c) => c.status === "Pending Bill" || c.status === "Delivered").length;
-    return { totalCount, totalQty, netAmount, pendingBill };
+    // Only challans with status "Delivered" (or default) count towards totalQty and netAmount
+    const deliveredChallans = challans.filter(
+      (c) => c.status === "Delivered" || (!c.status && c.status !== "Payment Received"),
+    );
+    const paymentReceivedChallans = challans.filter(
+      (c) => c.status === "Payment Received",
+    );
+
+    const totalQty = deliveredChallans.reduce((s, c) => s + (Number(c.totalQty) || 0), 0);
+    const netAmount = deliveredChallans.reduce((s, c) => s + (Number(c.netAmount) || 0), 0);
+    const deliveredCount = deliveredChallans.length;
+    const paymentReceivedCount = paymentReceivedChallans.length;
+
+    return { totalCount, totalQty, netAmount, deliveredCount, paymentReceivedCount };
   }, [challans]);
 
   // Pagination State (25 items per page)
@@ -496,6 +506,22 @@ export default function DeliveryChallansPage() {
     }
   };
 
+  // Handle Quick Inline Status Change
+  const handleUpdateStatus = async (id, newStatus) => {
+    try {
+      await axios.put(`/delivery-challans/${id}`, { status: newStatus });
+      setChallans((prev) =>
+        prev.map((c) => (c._id === id ? { ...c, status: newStatus } : c)),
+      );
+      toast.success(`સ્ટેટસ અપડેટ થઈ ગયું: ${newStatus}`);
+    } catch (error) {
+      toast.error(
+        "સ્ટેટસ અપડેટ કરવામાં ભૂલ આવી: " +
+          (error.response?.data?.message || error.message),
+      );
+    }
+  };
+
   // Handle Print
   const handleOpenPrint = (c) => {
     setActivePrintChallan(c);
@@ -624,7 +650,7 @@ export default function DeliveryChallansPage() {
             <div className="mt-2 text-2xl font-bold text-gray-900 dark:text-white font-mono">
               {stats.totalQty.toLocaleString("en-IN")}
             </div>
-            <span className="text-[11px] text-gray-400">મીટર / પીસ</span>
+            <span className="text-[11px] text-gray-400">ડિલિવર્ડ બાકી જથ્થો (મીટર / પીસ)</span>
           </Card>
 
           <Card className="p-4 rounded-2xl border border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700">
@@ -639,22 +665,22 @@ export default function DeliveryChallansPage() {
             <div className="mt-2 text-2xl font-bold text-emerald-600 font-mono">
               ₹ {stats.netAmount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
             </div>
-            <span className="text-[11px] text-gray-400">ચલાણ મુજબ રકમ</span>
+            <span className="text-[11px] text-gray-400">ડિલિવર્ડ બાકી રકમ</span>
           </Card>
 
           <Card className="p-4 rounded-2xl border border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                બાકી બિલિંગ (PENDING BILL)
+                પેમેન્ટ મળેલ (PAYMENT RECEIVED)
               </span>
-              <span className="p-2 rounded-xl bg-amber-50 dark:bg-dark-600 text-amber-600">
-                <BuildingOffice2Icon className="h-4 w-4" />
+              <span className="p-2 rounded-xl bg-emerald-50 dark:bg-dark-600 text-emerald-600">
+                <CheckCircleIcon className="h-4 w-4" />
               </span>
             </div>
-            <div className="mt-2 text-2xl font-bold text-amber-600 font-mono">
-              {stats.pendingBill}
+            <div className="mt-2 text-2xl font-bold text-emerald-600 font-mono">
+              {stats.paymentReceivedCount}
             </div>
-            <span className="text-[11px] text-gray-400">બિલ બનાવવાનું બાકી</span>
+            <span className="text-[11px] text-gray-400">પેમેન્ટ આવી ગયેલ સ્લિપ ({stats.deliveredCount} બાકી)</span>
           </Card>
         </div>
 
@@ -718,10 +744,8 @@ export default function DeliveryChallansPage() {
               className="h-9 text-xs rounded-xl border border-gray-200 dark:border-dark-600 bg-white dark:bg-dark-700 text-gray-700 dark:text-gray-200 px-2.5 focus:outline-none"
             >
               <option value="All">તમામ સ્ટેટસ (All Status)</option>
-              <option value="Delivered">Delivered (ડિલિવર્ડ)</option>
-              <option value="Pending Bill">Pending Bill (બિલ બાકી)</option>
-              <option value="Billed">Billed (બિલ બની ગયેલ)</option>
-              <option value="Returned">Returned (પરત)</option>
+              <option value="Delivered">Delivered (ડિલિવર થયેલ)</option>
+              <option value="Payment Received">Payment Received (પેમેન્ટ મળેલ)</option>
             </select>
 
             {/* Merchant Filter */}
@@ -867,17 +891,19 @@ export default function DeliveryChallansPage() {
                         ₹ {(c.netAmount || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                       </Td>
                       <Td className="py-3 px-4 text-center">
-                        <span
+                        <select
+                          value={c.status || "Delivered"}
+                          onChange={(e) => handleUpdateStatus(c._id, e.target.value)}
                           className={clsx(
-                            "px-2.5 py-1 rounded-full text-[10px] font-bold",
-                            c.status === "Delivered" && "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400",
-                            c.status === "Pending Bill" && "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400",
-                            c.status === "Billed" && "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400",
-                            c.status === "Returned" && "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400"
+                            "text-xs font-semibold rounded-lg px-2.5 py-1 border-0 cursor-pointer focus:ring-1 transition-all",
+                            c.status === "Payment Received"
+                              ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                              : "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
                           )}
                         >
-                          {c.status}
-                        </span>
+                          <option value="Delivered">Delivered (ડિલિવર થયેલ)</option>
+                          <option value="Payment Received">Payment Received (પેમેન્ટ મળેલ)</option>
+                        </select>
                       </Td>
 
                       {/* Google Drive / Sheet Sync Status */}
@@ -1281,14 +1307,12 @@ export default function DeliveryChallansPage() {
                             સ્ટેટસ (Status)
                           </label>
                           <select
-                            value={formData.status}
+                            value={formData.status || "Delivered"}
                             onChange={(e) => setFormData({ ...formData, status: e.target.value })}
                             className="w-full h-9 text-xs rounded-xl border border-gray-300 dark:border-dark-500 bg-white dark:bg-dark-600 text-gray-800 dark:text-white px-3 focus:outline-none"
                           >
                             <option value="Delivered">Delivered (ડિલિવર થયેલ)</option>
-                            <option value="Pending Bill">Pending Bill (બિલ બનાવવાનું બાકી)</option>
-                            <option value="Billed">Billed (બિલ બની ગયેલ)</option>
-                            <option value="Returned">Returned (પરત)</option>
+                            <option value="Payment Received">Payment Received (પેમેન્ટ મળેલ)</option>
                           </select>
                         </div>
 
@@ -1383,11 +1407,10 @@ export default function DeliveryChallansPage() {
                       <div className="flex items-center gap-2">
                         {activePrintChallan?._id && (
                           <a
-                            href={`${JWT_HOST_API}/delivery-challans/${activePrintChallan._id}/print${
-                              window.localStorage.getItem("authToken")
+                            href={`${JWT_HOST_API}/delivery-challans/${activePrintChallan._id}/print${window.localStorage.getItem("authToken")
                                 ? `?token=${encodeURIComponent(window.localStorage.getItem("authToken"))}`
                                 : ""
-                            }`}
+                              }`}
                             target="_blank"
                             rel="noreferrer"
                           >

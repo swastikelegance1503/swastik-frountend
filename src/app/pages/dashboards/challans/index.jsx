@@ -221,17 +221,37 @@ export default function ChallansPage() {
   // Overall Stats Calculation
   const stats = useMemo(() => {
     const totalBills = challans.length;
-    const totalQty = challans.reduce((s, c) => s + (Number(c.totalQty) || 0), 0);
-    const taxableAmount = challans.reduce(
+    // Only calculate totals for bills where payment is pending (exclude Payment Received, Paid, Cancelled)
+    const pendingBills = challans.filter(
+      (c) =>
+        c.status !== "Payment Received" &&
+        c.status !== "Paid" &&
+        c.status !== "Cancelled",
+    );
+    const paymentReceivedBills = challans.filter(
+      (c) => c.status === "Payment Received" || c.status === "Paid",
+    );
+
+    const totalQty = pendingBills.reduce((s, c) => s + (Number(c.totalQty) || 0), 0);
+    const taxableAmount = pendingBills.reduce(
       (s, c) => s + (Number(c.totalAmountBeforeTax) || 0),
       0,
     );
-    const totalGst = challans.reduce((s, c) => s + (Number(c.totalGst) || 0), 0);
-    const grandTotal = challans.reduce(
+    const totalGst = pendingBills.reduce((s, c) => s + (Number(c.totalGst) || 0), 0);
+    const grandTotal = pendingBills.reduce(
       (s, c) => s + (Number(c.grandTotal) || 0),
       0,
     );
-    return { totalBills, totalQty, taxableAmount, totalGst, grandTotal };
+
+    return {
+      totalBills,
+      pendingBillsCount: pendingBills.length,
+      paymentReceivedCount: paymentReceivedBills.length,
+      totalQty,
+      taxableAmount,
+      totalGst,
+      grandTotal,
+    };
   }, [challans]);
 
   // Pagination State (25 items per page)
@@ -856,7 +876,7 @@ export default function ChallansPage() {
                   {stats.totalBills}
                 </h3>
                 <p className="mt-0.5 text-xs text-primary-600 dark:text-primary-400">
-                  બિલ સંખ્યા
+                  કુલ બિલ (બાકી: {stats.pendingBillsCount})
                 </p>
               </div>
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400">
@@ -876,7 +896,7 @@ export default function ChallansPage() {
                   {stats.totalQty}
                 </h3>
                 <p className="mt-0.5 text-xs text-indigo-600 dark:text-indigo-400">
-                  મીટર / પીસ
+                  બાકી જથ્થો (મીટર / પીસ)
                 </p>
               </div>
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400">
@@ -896,7 +916,7 @@ export default function ChallansPage() {
                   ₹ {formatCurrency(stats.taxableAmount)}
                 </h3>
                 <p className="mt-0.5 text-xs text-purple-600 dark:text-purple-400">
-                  ડિસ્કાઉન્ટ બાદ
+                  બાકી કરપાત્ર રકમ
                 </p>
               </div>
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/10 text-purple-600 dark:bg-purple-500/20 dark:text-purple-400">
@@ -936,7 +956,7 @@ export default function ChallansPage() {
                   ₹ {formatCurrency(stats.grandTotal)}
                 </h3>
                 <p className="mt-0.5 text-xs text-emerald-600 dark:text-emerald-300">
-                  કુલ નેટ બિલિંગ
+                  બાકી નેટ બિલિંગ (મળેલ: {stats.paymentReceivedCount})
                 </p>
               </div>
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-300">
@@ -1016,6 +1036,7 @@ export default function ChallansPage() {
             >
               <option value="All">તમામ સ્ટેટસ (All Status)</option>
               <option value="Pending">Pending (બાકી)</option>
+              <option value="Payment Received">Payment Received (પેમેન્ટ મળેલ)</option>
               <option value="Paid">Paid (ચૂકતે)</option>
               <option value="Partially Paid">Partially Paid</option>
               <option value="Cancelled">Cancelled</option>
@@ -1242,7 +1263,7 @@ export default function ChallansPage() {
                               onChange={(e) => handleUpdateStatus(c._id, e.target.value)}
                               className={clsx(
                                 "text-xs font-semibold rounded-lg px-2 py-1 border-0 cursor-pointer focus:ring-1",
-                                c.status === "Paid"
+                                c.status === "Payment Received" || c.status === "Paid"
                                   ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
                                   : c.status === "Partially Paid"
                                     ? "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
@@ -1252,6 +1273,7 @@ export default function ChallansPage() {
                               )}
                             >
                               <option value="Pending">Pending (બાકી)</option>
+                              <option value="Payment Received">Payment Received (પેમેન્ટ મળેલ)</option>
                               <option value="Paid">Paid (ચૂકતે)</option>
                               <option value="Partially Paid">Partially (અંશતઃ)</option>
                               <option value="Cancelled">Cancelled (રદ)</option>
