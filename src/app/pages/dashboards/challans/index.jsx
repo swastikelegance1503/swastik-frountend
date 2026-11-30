@@ -690,7 +690,10 @@ export default function ChallansPage() {
       );
     } catch (err) {
       console.error("Status update error:", err);
-      toast.error("સ્ટેટસ અપડેટ કરવામાં નિષ્ફળતા");
+      toast.error(
+        "સ્ટેટસ અપડેટ કરવામાં ભૂલ આવી: " +
+          (err?.message || err?.response?.data?.message || "નિષ્ફળતા"),
+      );
     }
   };
 
