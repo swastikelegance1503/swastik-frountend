@@ -881,9 +881,9 @@ export default function ChallansPage() {
         </div>
 
         {/* =================================================================== */}
-        {/* STATS SUMMARY METRIC CARDS */}
+        {/* STATS SUMMARY METRIC CARDS (3 Top + 3 Bottom) */}
         {/* =================================================================== */}
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-6 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-6">
           {/* Card 1: Total Bills */}
           <Card className="p-4 bg-white/70 dark:bg-dark-700/80 backdrop-blur-sm border border-gray-200/80 dark:border-dark-600/80 rounded-xl">
             <div className="flex items-center justify-between">
