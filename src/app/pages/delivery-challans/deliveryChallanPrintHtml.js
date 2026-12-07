@@ -75,11 +75,12 @@ export function generateDeliveryChallanPrintHtml(challan) {
       <!-- Watermark Logo -->
       <div class="watermark-bg"></div>
 
-      <!-- Header: Logo (Left) + Centered Delivery Challan + Contact (Right) -->
-      <div class="header-layout">
-        <div class="header-left">
-          <img src="${logoBase64}" style="max-height: 62px; max-width: 235px; object-fit: contain; display: block;" alt="${firmTitle}" />
-        </div>
+      <div class="slip-body">
+        <!-- Header: Logo (Left) + Centered Delivery Challan + Contact (Right) -->
+        <div class="header-layout">
+          <div class="header-left">
+            <img src="${logoBase64}" style="max-height: 54px; max-width: 220px; object-fit: contain; display: block;" alt="${firmTitle}" />
+          </div>
         <div class="header-center">
           <span class="challan-title-pill">Delivery Challan</span>
         </div>
@@ -132,8 +133,8 @@ export function generateDeliveryChallanPrintHtml(challan) {
             <th style="width: 34px; text-align: center;">No.</th>
             <th style="text-align: left; padding-left: 6px;">Particulars</th>
             <th style="width: 68px; text-align: center;">Qty/Pcs.</th>
-            <th style="width: 62px; text-align: right; padding-right: 6px;">Rate</th>
-            <th style="width: 78px; text-align: right; padding-right: 6px;">Amount</th>
+            <th style="width: 74px; text-align: right; padding-right: 6px;">Rate</th>
+            <th style="width: 92px; text-align: right; padding-right: 6px;">Amount</th>
           </tr>
         </thead>
         <tbody>
@@ -152,9 +153,10 @@ export function generateDeliveryChallanPrintHtml(challan) {
           </tr>
         </tbody>
       </table>
+      </div>
 
       <!-- Footer -->
-      <div style="margin-top: 5px;">
+      <div class="slip-footer">
         <div class="footer-meta">
           <div>PAN NO.: <span style="color: #111; font-weight: 800; letter-spacing: 0.5px;">${firmPan}</span></div>
           <div style="font-size: 11px; font-weight: 800;">For, ${firmTitle}</div>
@@ -176,7 +178,7 @@ export function generateDeliveryChallanPrintHtml(challan) {
   <style>
     @page {
       size: A4 portrait;
-      margin: 5mm 6mm;
+      margin: 4mm 6mm;
     }
     * {
       box-sizing: border-box;
@@ -195,12 +197,10 @@ export function generateDeliveryChallanPrintHtml(challan) {
     .a4-sheet {
       width: 100%;
       max-width: 760px;
-      min-height: 285mm;
       margin: 0 auto;
       box-sizing: border-box;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
     }
     .slip-wrapper {
       width: 100%;
@@ -210,14 +210,27 @@ export function generateDeliveryChallanPrintHtml(challan) {
     }
     .challan-slip {
       width: 100%;
+      min-height: 141mm;
       border: 1.5px solid #c62828;
       border-radius: 2px;
-      padding: 6px 9px 6px 9px;
+      padding: 4px 9px 5px 9px;
       background: #fff;
       position: relative;
       box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
       page-break-inside: avoid;
       break-inside: avoid;
+    }
+    .slip-body {
+      position: relative;
+      z-index: 1;
+    }
+    .slip-footer {
+      margin-top: 5px;
+      position: relative;
+      z-index: 1;
     }
     .watermark-bg {
       position: absolute;
@@ -391,7 +404,7 @@ export function generateDeliveryChallanPrintHtml(challan) {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      margin-top: 20px;
+      margin-top: 28px;
       font-size: 10.5px;
       font-weight: 800;
       color: #c62828;
@@ -437,11 +450,12 @@ export function generateDeliveryChallanPrintHtml(challan) {
       .a4-sheet {
         width: 100% !important;
         max-width: 100% !important;
-        min-height: 285mm !important;
         height: auto !important;
-        justify-content: space-between !important;
         margin: 0 !important;
         padding: 0 !important;
+      }
+      .challan-slip {
+        min-height: 141mm !important;
       }
       .slip-wrapper, .challan-slip, .cut-divider {
         page-break-inside: avoid !important;
