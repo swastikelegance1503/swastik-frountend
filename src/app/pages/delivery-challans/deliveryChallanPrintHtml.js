@@ -41,24 +41,25 @@ export function generateDeliveryChallanPrintHtml(challan) {
 
   // Items Table Rows: 11 rows per slip gives an authentic challan pad look and fills the A4 page evenly
   const items = challan.items || [];
-  const minRows = Math.max(items.length, 10);
+  const isSinglePage = items.length <= 11;
+  const minRows = Math.max(items.length, 11);
   let rowsHtml = '';
 
   for (let i = 0; i < minRows; i++) {
     const item = items[i];
     if (item) {
       rowsHtml += `
-        <tr style="height: 27px;">
-          <td style="border-right: 1.5px solid #c62828; border-bottom: 1px solid #ffcdd2; text-align: center; font-size: 12px; font-weight: bold; color: #222; padding: 2px 3px; white-space: nowrap;">${item.srNo || i + 1}</td>
-          <td style="border-right: 1.5px solid #c62828; border-bottom: 1px solid #ffcdd2; padding: 2px 6px; font-size: 12.5px; font-weight: 600; color: #111; white-space: normal; word-break: break-word; overflow-wrap: anywhere;">${item.particulars || ''}</td>
-          <td style="border-right: 1.5px solid #c62828; border-bottom: 1px solid #ffcdd2; text-align: center; font-size: 12.5px; font-weight: bold; color: #111; padding: 2px 3px; white-space: nowrap;">${item.qty || ''}</td>
-          <td style="border-right: 1.5px solid #c62828; border-bottom: 1px solid #ffcdd2; text-align: right; padding: 2px 6px; font-size: 12.5px; color: #222; white-space: nowrap;">${item.rate ? Number(item.rate).toFixed(2) : ''}</td>
-          <td style="border-bottom: 1px solid #ffcdd2; text-align: right; padding: 2px 6px; font-size: 12.5px; font-weight: bold; color: #111; white-space: nowrap;">${item.amount ? Number(item.amount).toFixed(2) : ''}</td>
+        <tr style="height: 26px;">
+          <td style="border-right: 1.5px solid #c62828; border-bottom: 1px solid #ffcdd2; text-align: center; font-size: 12px; font-weight: bold; color: #222; padding: 1.5px 3px; white-space: nowrap;">${item.srNo || i + 1}</td>
+          <td style="border-right: 1.5px solid #c62828; border-bottom: 1px solid #ffcdd2; padding: 1.5px 6px; font-size: 12.5px; font-weight: 600; color: #111; white-space: normal; word-break: break-word; overflow-wrap: anywhere;">${item.particulars || ''}</td>
+          <td style="border-right: 1.5px solid #c62828; border-bottom: 1px solid #ffcdd2; text-align: center; font-size: 12.5px; font-weight: bold; color: #111; padding: 1.5px 3px; white-space: nowrap;">${item.qty || ''}</td>
+          <td style="border-right: 1.5px solid #c62828; border-bottom: 1px solid #ffcdd2; text-align: right; padding: 1.5px 6px; font-size: 12.5px; color: #222; white-space: nowrap;">${item.rate ? Number(item.rate).toFixed(2) : ''}</td>
+          <td style="border-bottom: 1px solid #ffcdd2; text-align: right; padding: 1.5px 6px; font-size: 12.5px; font-weight: bold; color: #111; white-space: nowrap;">${item.amount ? Number(item.amount).toFixed(2) : ''}</td>
         </tr>
       `;
     } else {
       rowsHtml += `
-        <tr style="height: 27px;">
+        <tr style="height: 26px;">
           <td style="border-right: 1.5px solid #c62828; border-bottom: 1px solid #ffcdd2;">&nbsp;</td>
           <td style="border-right: 1.5px solid #c62828; border-bottom: 1px solid #ffcdd2;">&nbsp;</td>
           <td style="border-right: 1.5px solid #c62828; border-bottom: 1px solid #ffcdd2;">&nbsp;</td>
@@ -79,7 +80,7 @@ export function generateDeliveryChallanPrintHtml(challan) {
         <!-- Header: Logo (Left) + Centered Delivery Challan + Contact (Right) -->
         <div class="header-layout">
           <div class="header-left">
-            <img src="${logoBase64}" style="max-height: 54px; max-width: 220px; object-fit: contain; display: block;" alt="${firmTitle}" />
+            <img src="${logoBase64}" style="max-height: 50px; max-width: 210px; object-fit: contain; display: block;" alt="${firmTitle}" />
           </div>
         <div class="header-center">
           <span class="challan-title-pill">Delivery Challan</span>
@@ -178,7 +179,7 @@ export function generateDeliveryChallanPrintHtml(challan) {
   <style>
     @page {
       size: A4 portrait;
-      margin: 4mm 6mm;
+      margin: 7mm;
     }
     * {
       box-sizing: border-box;
@@ -196,7 +197,8 @@ export function generateDeliveryChallanPrintHtml(challan) {
     }
     .a4-sheet {
       width: 100%;
-      max-width: 760px;
+      max-width: 210mm;
+      padding: 7mm;
       margin: 0 auto;
       box-sizing: border-box;
       display: flex;
@@ -210,10 +212,10 @@ export function generateDeliveryChallanPrintHtml(challan) {
     }
     .challan-slip {
       width: 100%;
-      min-height: 141mm;
+      min-height: 138mm;
       border: 1.5px solid #c62828;
       border-radius: 2px;
-      padding: 4px 9px 5px 9px;
+      padding: 4px 8px 4px 8px;
       background: #fff;
       position: relative;
       box-sizing: border-box;
@@ -228,7 +230,7 @@ export function generateDeliveryChallanPrintHtml(challan) {
       z-index: 1;
     }
     .slip-footer {
-      margin-top: 5px;
+      margin-top: 4px;
       position: relative;
       z-index: 1;
     }
@@ -404,7 +406,7 @@ export function generateDeliveryChallanPrintHtml(challan) {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      margin-top: 28px;
+      margin-top: 22px;
       font-size: 10.5px;
       font-weight: 800;
       color: #c62828;
@@ -417,8 +419,9 @@ export function generateDeliveryChallanPrintHtml(challan) {
       align-items: center;
       justify-content: center;
       position: relative;
-      margin: 4px 0;
-      padding: 1px 0;
+      height: 5mm;
+      margin: 0;
+      padding: 0;
       page-break-inside: avoid;
       break-inside: avoid;
     }
@@ -442,7 +445,7 @@ export function generateDeliveryChallanPrintHtml(challan) {
     @media print {
       html, body {
         width: 100% !important;
-        height: auto !important;
+        height: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
         background: #fff !important;
@@ -454,8 +457,19 @@ export function generateDeliveryChallanPrintHtml(challan) {
         margin: 0 !important;
         padding: 0 !important;
       }
-      .challan-slip {
-        min-height: 141mm !important;
+      .a4-sheet.fit-single-page {
+        height: 282mm !important;
+        justify-content: space-between !important;
+      }
+      .a4-sheet.fit-single-page .slip-wrapper {
+        flex: 1 1 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      .a4-sheet.fit-single-page .challan-slip {
+        flex: 1 1 auto !important;
+        height: 100% !important;
+        min-height: 138mm !important;
       }
       .slip-wrapper, .challan-slip, .cut-divider {
         page-break-inside: avoid !important;
@@ -465,7 +479,7 @@ export function generateDeliveryChallanPrintHtml(challan) {
   </style>
 </head>
 <body>
-  <div class="a4-sheet">
+  <div class="a4-sheet${isSinglePage ? ' fit-single-page' : ''}">
     <!-- TOP HALF -->
     <div class="slip-wrapper">
       ${renderSingleSlip()}
@@ -501,11 +515,13 @@ export function printDeliveryChallanIframe(htmlContent) {
   const iframe = document.createElement('iframe');
   iframe.id = 'delivery-challan-print-iframe';
   iframe.style.position = 'fixed';
-  iframe.style.right = '0';
-  iframe.style.bottom = '0';
-  iframe.style.width = '0';
-  iframe.style.height = '0';
+  iframe.style.left = '-9999px';
+  iframe.style.top = '0';
+  iframe.style.width = '210mm';
+  iframe.style.height = '297mm';
   iframe.style.border = '0';
+  iframe.style.visibility = 'hidden';
+  iframe.style.pointerEvents = 'none';
   document.body.appendChild(iframe);
 
   const doc = iframe.contentWindow.document;

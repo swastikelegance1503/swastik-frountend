@@ -128,7 +128,7 @@ export function generateBillPrintHtml(challan) {
   <style>
     @page {
       size: A4 portrait;
-      margin: 6mm 8mm;
+      margin: 9mm;
     }
     * {
       box-sizing: border-box;
@@ -146,11 +146,11 @@ export function generateBillPrintHtml(challan) {
     }
     .bill-container {
       width: 100%;
-      min-height: 282mm;
+      min-height: 277mm;
       margin: 0;
       background: #ffffff;
       border: 2px solid #b71c1c;
-      padding: 5mm 7mm;
+      padding: 5mm 6mm;
       position: relative;
       box-sizing: border-box;
       display: flex;
@@ -307,10 +307,10 @@ export function generateBillPrintHtml(challan) {
       line-height: 1.3;
     }
     .item-row td {
-      height: 33px;
+      height: 31px;
     }
     .empty-row td {
-      height: 33px;
+      height: 31px;
     }
     .item-particulars {
       font-weight: 600;
@@ -409,8 +409,8 @@ export function generateBillPrintHtml(challan) {
         border: 2px solid #b71c1c !important;
         box-shadow: none !important;
         max-width: 100% !important;
-        min-height: 282mm !important;
-        padding: 5mm 7mm !important;
+        min-height: 277mm !important;
+        padding: 5mm 6mm !important;
       }
     }
   </style>
@@ -584,11 +584,13 @@ export function printChallanIframe(htmlContent) {
     iframe = document.createElement("iframe");
     iframe.id = "print-bill-iframe";
     iframe.style.position = "fixed";
-    iframe.style.right = "0";
-    iframe.style.bottom = "0";
-    iframe.style.width = "0";
-    iframe.style.height = "0";
+    iframe.style.left = "-9999px";
+    iframe.style.top = "0";
+    iframe.style.width = "210mm";
+    iframe.style.height = "297mm";
     iframe.style.border = "0";
+    iframe.style.visibility = "hidden";
+    iframe.style.pointerEvents = "none";
     document.body.appendChild(iframe);
   }
   const doc = iframe.contentWindow.document;
